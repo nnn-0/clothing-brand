@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PT SQUAD - Luxury Streetwear</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header" id="header">
+        <div class="header-container">
+            <a href="/" class="logo">PT SQUAD</a>
+            <nav class="nav">
+                <a href="/">Home</a>
+                <a href="/shop">Shop</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/cart" class="cart-icon">
+                    <span>Cart</span>
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero-modern">
+        <div class="hero-bg-animation"></div>
+        
+        <div class="hero-content-modern">
+            <div class="hero-text-section">
+                <div class="hero-label">Premium Luxury Streetwear</div>
+                <h1 class="hero-title-modern">
+                    <span class="word" style="--delay: 0s">REDEFINE</span>
+                    <span class="word" style="--delay: 0.2s">YOUR</span>
+                    <span class="word" style="--delay: 0.4s">STYLE</span>
+                </h1>
+                <p class="hero-description">
+                    Experience the fusion of luxury and street culture. 
+                    Crafted for those who lead, never follow.
+                </p>
+                <div class="hero-cta-buttons">
+                    <a href="/shop" class="btn-modern primary"><span>EXPLORE COLLECTION</span></a>
+                    <a href="#featured" class="btn-modern secondary"><span>VIEW NEW DROPS</span></a>
+                </div>
+            </div>
+            
+            <div class="hero-product-showcase" id="heroShowcase">
+                <!-- Products will be loaded here -->
+            </div>
+        </div>
+
+        <div class="scroll-indicator">
+            <span>SCROLL</span>
+            <div class="scroll-line"></div>
+        </div>
+    </section>
+
+    <section class="featured-collection" id="featured" data-scroll>
+        <div class="section-header-modern">
+            <span class="section-label">Latest Arrivals</span>
+            <h2 class="section-title-modern">NEW DROPS</h2>
+            <p class="section-description">Discover our newest luxury pieces</p>
+        </div>
+
+        <div class="product-grid-modern" id="newDrops"></div>
+    </section>
+
+    <section class="parallax-banner" data-scroll>
+        <div class="parallax-content">
+            <h2 class="parallax-title">CRAFTED FOR EXCELLENCE</h2>
+            <p class="parallax-text">Every piece tells a story of luxury, precision, and timeless design</p>
+        </div>
+    </section>
+
+    <section class="featured-collection dark" data-scroll>
+        <div class="section-header-modern">
+            <span class="section-label">Customer Favorites</span>
+            <h2 class="section-title-modern">TOP SELLING</h2>
+            <p class="section-description">Most loved by our community</p>
+        </div>
+
+        <div class="product-grid-modern" id="topSelling"></div>
+    </section>
+
+    <section class="cta-section" data-scroll>
+        <div class="cta-content">
+            <h2 class="cta-title">JOIN THE SQUAD</h2>
+            <p class="cta-text">Be the first to know about new drops, exclusive offers, and events</p>
+            <div class="cta-form">
+                <input type="email" placeholder="Enter your email" class="cta-input">
+                <button class="btn-modern primary"><span>SUBSCRIBE</span></button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section footer-brand">
+                <h3>PT SQUAD</h3>
+                <p>
+                    Crafting premium streetwear for those who dare to stand out. 
+                    Each piece embodies luxury, quality, and timeless style.
+                </p>
+                <div class="social-links">
+                    <a href="https://instagram.com" target="_blank" title="Instagram">IG</a>
+                    <a href="https://facebook.com" target="_blank" title="Facebook">FB</a>
+                    <a href="https://twitter.com" target="_blank" title="Twitter">TW</a>
+                    <a href="https://youtube.com" target="_blank" title="YouTube">YT</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Shop</h3>
+                <ul class="footer-links">
+                    <li><a href="/shop">All Products</a></li>
+                    <li><a href="/shop?category=Hoodies">Hoodies</a></li>
+                    <li><a href="/shop?category=T-Shirts">T-Shirts</a></li>
+                    <li><a href="/shop?category=Jackets">Jackets</a></li>
+                    <li><a href="/shop?new=true">New Arrivals</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Company</h3>
+                <ul class="footer-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/about">About Us</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                    <li><a href="/contact">Squad Voice</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Support</h3>
+                <ul class="footer-links">
+                    <li><a href="/returns">Returns & Exchanges</a></li>
+                    <li><a href="/returns">Shipping Policy</a></li>
+                    <li><a href="/returns">Privacy Policy</a></li>
+                    <li><a href="/contact">Customer Service</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Newsletter</h3>
+                <p style="color: var(--light-gray); margin-bottom: 20px; font-size: 14px; line-height: 1.6;">
+                    Subscribe for exclusive drops, early access, and special offers.
+                </p>
+                <input type="email" placeholder="Enter your email" class="newsletter-input">
+                <button class="btn" style="width: 100%; padding: 16px;"><span>SUBSCRIBE</span></button>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 PT SQUAD. All rights reserved. | www.ptsquad.in | Premium Luxury Streetwear</p>
+        </div>
+    </footer>
+
+    <a href="/admin" class="admin-btn" title="Admin Dashboard">⚙</a>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            const scrolled = window.scrollY > 100;
+            header.classList.toggle('scrolled', scrolled);
+            
+            const parallax = document.querySelector('.parallax-banner');
+            if (parallax) {
+                const offset = window.scrollY;
+                parallax.style.backgroundPositionY = offset * 0.5 + 'px';
+            }
+        });
+
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('[data-scroll]').forEach(el => observer.observe(el));
+
+        let allProducts = [];
+        let currentShowcaseIndex = 0;
+
+        async function loadProducts() {
+            try {
+                const productsResponse = await fetch('/api/products');
+                allProducts = await productsResponse.json();
+                
+                const newDropsResponse = await fetch('/api/products?new=true');
+                const newDrops = await newDropsResponse.json();
+                
+                const topSellingResponse = await fetch('/api/products?top_selling=true');
+                const topSelling = await topSellingResponse.json();
+                
+                displayHeroShowcase(allProducts.slice(0, 3));
+                displayProducts(newDrops, 'newDrops');
+                displayProducts(topSelling, 'topSelling');
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+
+        function displayHeroShowcase(products) {
+            const container = document.getElementById('heroShowcase');
+            container.innerHTML = products.map((product, index) => `
+                <div class="showcase-item" style="--index: ${index}">
+                    <div class="showcase-image-wrapper">
+                        <img src="${product.image_url}" alt="${product.name}" class="showcase-image">
+                        <div class="showcase-overlay">
+                            <h3>${product.name}</h3>
+                            <p class="showcase-price">₹${product.price.toLocaleString()}</p>
+                            <a href="/product/${product.id}" class="showcase-btn">VIEW DETAILS</a>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            setInterval(() => {
+                const items = document.querySelectorAll('.showcase-item');
+                items.forEach((item, index) => {
+                    currentShowcaseIndex = (currentShowcaseIndex + 1) % items.length;
+                    item.style.setProperty('--index', (index - currentShowcaseIndex + items.length) % items.length);
+                });
+            }, 4000);
+        }
+
+        function displayProducts(products, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = products.map((product, index) => `
+                <div class="product-card-modern" style="--card-index: ${index}" onclick="window.location.href='/product/${product.id}'">
+                    ${product.is_new ? '<span class="product-badge-modern">NEW</span>' : ''}
+                    <div class="product-image-wrapper">
+                        <img src="${product.image_url}" alt="${product.name}" class="product-image-modern" loading="lazy">
+                        <div class="product-overlay">
+                            <button class="quick-view-btn">QUICK VIEW</button>
+                        </div>
+                    </div>
+                    <div class="product-info-modern">
+                        <h3 class="product-name-modern">${product.name}</h3>
+                        <p class="product-category">${product.category}</p>
+                        <p class="product-price-modern">₹${product.price.toLocaleString()}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        loadProducts();
+        updateCartCount();
+    </script>
+</body>
+</html>

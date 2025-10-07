@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - PT SQUAD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="/" class="logo">PT SQUAD</a>
+            <nav class="nav">
+                <a href="/">Home</a>
+                <a href="/shop">Shop</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/cart" class="cart-icon">
+                    Cart
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="cart-container">
+        <h1 class="section-title" style="margin-bottom: 40px;">Shopping Cart</h1>
+        
+        <div id="cartContent">
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-summary" id="cartSummary"></div>
+        </div>
+
+        <div id="emptyCart" style="display: none; text-align: center; padding: 100px 0;">
+            <h2 style="margin-bottom: 20px;">Your cart is empty</h2>
+            <a href="/shop" class="btn">Continue Shopping</a>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>PT SQUAD</h3>
+                <p style="color: var(--light-gray); margin-top: 20px; line-height: 1.8;">
+                    Crafting premium streetwear for those who dare to stand out.
+                </p>
+                <div class="social-links">
+                    <a href="https://instagram.com" target="_blank">IG</a>
+                    <a href="https://facebook.com" target="_blank">FB</a>
+                    <a href="https://twitter.com" target="_blank">TW</a>
+                    <a href="https://youtube.com" target="_blank">YT</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/shop">Shop</a></li>
+                    <li><a href="/about">About</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Support</h3>
+                <ul class="footer-links">
+                    <li><a href="/returns">Returns & Policy</a></li>
+                    <li><a href="/contact">Squad Voice</a></li>
+                    <li><a href="/contact">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Newsletter</h3>
+                <p style="color: var(--light-gray); margin-bottom: 20px;">
+                    Subscribe for exclusive drops and offers.
+                </p>
+                <input type="email" placeholder="Your email" style="width: 100%; padding: 15px; background: var(--dark-gray); border: none; color: var(--white); margin-bottom: 15px;">
+                <button class="btn" style="width: 100%; padding: 15px;">Subscribe</button>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 PT SQUAD. All rights reserved. | www.ptsquad.in</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        function displayCart() {
+            const cart = getCart();
+            
+            if (cart.length === 0) {
+                document.getElementById('cartContent').style.display = 'none';
+                document.getElementById('emptyCart').style.display = 'block';
+                return;
+            }
+            
+            document.getElementById('cartContent').style.display = 'block';
+            document.getElementById('emptyCart').style.display = 'none';
+            
+            const cartItems = document.getElementById('cartItems');
+            cartItems.innerHTML = cart.map((item, index) => `
+                <div class="cart-item">
+                    <img src="${item.image}" alt="${item.name}" class="cart-item-image">
+                    <div class="cart-item-info">
+                        <h3>${item.name}</h3>
+                        <p>Size: ${item.size}</p>
+                        <p>₹${item.price.toLocaleString()}</p>
+                    </div>
+                    <div class="quantity-selector">
+                        <button class="quantity-btn" onclick="updateQuantity(${index}, -1)">-</button>
+                        <span style="font-size: 16px; font-weight: 600;">${item.quantity}</span>
+                        <button class="quantity-btn" onclick="updateQuantity(${index}, 1)">+</button>
+                    </div>
+                    <div>
+                        <p style="font-size: 20px; font-weight: 700; color: var(--gold);">
+                            ₹${(item.price * item.quantity).toLocaleString()}
+                        </p>
+                        <button class="btn btn-outline" onclick="removeItem(${index})" style="margin-top: 10px; padding: 10px 20px;">
+                            Remove
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const shipping = subtotal > 50000 ? 0 : 500;
+            const total = subtotal + shipping;
+            
+            const cartSummary = document.getElementById('cartSummary');
+            cartSummary.innerHTML = `
+                <h3 style="font-size: 24px; margin-bottom: 30px; letter-spacing: 2px;">ORDER SUMMARY</h3>
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span>₹${subtotal.toLocaleString()}</span>
+                </div>
+                <div class="summary-row">
+                    <span>Shipping:</span>
+                    <span>${shipping === 0 ? 'FREE' : '₹' + shipping.toLocaleString()}</span>
+                </div>
+                <div class="summary-row summary-total">
+                    <span>Total:</span>
+                    <span>₹${total.toLocaleString()}</span>
+                </div>
+                <button class="btn" onclick="window.location.href='/checkout'" style="width: 100%; padding: 20px; margin-top: 30px;">
+                    Proceed to Checkout
+                </button>
+            `;
+        }
+
+        function updateQuantity(index, change) {
+            const cart = getCart();
+            cart[index].quantity += change;
+            
+            if (cart[index].quantity <= 0) {
+                cart.splice(index, 1);
+            }
+            
+            saveCart(cart);
+            displayCart();
+            updateCartCount();
+        }
+
+        function removeItem(index) {
+            const cart = getCart();
+            cart.splice(index, 1);
+            saveCart(cart);
+            displayCart();
+            updateCartCount();
+        }
+
+        displayCart();
+        updateCartCount();
+    </script>
+</body>
+</html>

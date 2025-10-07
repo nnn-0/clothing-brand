@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop - PT SQUAD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="/" class="logo">PT SQUAD</a>
+            <nav class="nav">
+                <a href="/">Home</a>
+                <a href="/shop">Shop</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/cart" class="cart-icon">
+                    Cart
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="section" style="margin-top: 100px;">
+        <h2 class="section-title">Shop Collection</h2>
+        
+        <div class="filters">
+            <button class="filter-btn active" data-category="all">All</button>
+            <button class="filter-btn" data-category="Hoodies">Hoodies</button>
+            <button class="filter-btn" data-category="T-Shirts">T-Shirts</button>
+            <button class="filter-btn" data-category="Jackets">Jackets</button>
+            <button class="filter-btn" data-category="Bottoms">Bottoms</button>
+            <button class="filter-btn" data-category="Sweatshirts">Sweatshirts</button>
+            <button class="filter-btn" data-category="Polo">Polo</button>
+        </div>
+
+        <div class="product-grid" id="productGrid"></div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>PT SQUAD</h3>
+                <p style="color: var(--light-gray); margin-top: 20px; line-height: 1.8;">
+                    Crafting premium streetwear for those who dare to stand out.
+                </p>
+                <div class="social-links">
+                    <a href="https://instagram.com" target="_blank">IG</a>
+                    <a href="https://facebook.com" target="_blank">FB</a>
+                    <a href="https://twitter.com" target="_blank">TW</a>
+                    <a href="https://youtube.com" target="_blank">YT</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/shop">Shop</a></li>
+                    <li><a href="/about">About</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Support</h3>
+                <ul class="footer-links">
+                    <li><a href="/returns">Returns & Policy</a></li>
+                    <li><a href="/contact">Squad Voice</a></li>
+                    <li><a href="/contact">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Newsletter</h3>
+                <p style="color: var(--light-gray); margin-bottom: 20px;">
+                    Subscribe for exclusive drops and offers.
+                </p>
+                <input type="email" placeholder="Your email" style="width: 100%; padding: 15px; background: var(--dark-gray); border: none; color: var(--white); margin-bottom: 15px;">
+                <button class="btn" style="width: 100%; padding: 15px;">Subscribe</button>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 PT SQUAD. All rights reserved. | www.ptsquad.in</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        let allProducts = [];
+        let currentCategory = 'all';
+
+        async function loadProducts() {
+            try {
+                const response = await fetch('/api/products');
+                allProducts = await response.json();
+                displayProducts(allProducts);
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+
+        function displayProducts(products) {
+            const container = document.getElementById('productGrid');
+            container.innerHTML = products.map(product => `
+                <div class="product-card" onclick="window.location.href='/product/${product.id}'">
+                    ${product.is_new ? '<span class="product-badge">New</span>' : ''}
+                    <img src="${product.image_url}" alt="${product.name}" class="product-image">
+                    <div class="product-info">
+                        <h3 class="product-name">${product.name}</h3>
+                        <p class="product-price">₹${product.price.toLocaleString()}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                const category = btn.dataset.category;
+                currentCategory = category;
+                
+                if (category === 'all') {
+                    displayProducts(allProducts);
+                } else {
+                    const filtered = allProducts.filter(p => p.category === category);
+                    displayProducts(filtered);
+                }
+            });
+        });
+
+        loadProducts();
+        updateCartCount();
+    </script>
+</body>
+</html>

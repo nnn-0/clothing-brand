@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - PT SQUAD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 140px auto 100px;
+            padding: 0 60px;
+        }
+        .admin-header {
+            margin-bottom: 60px;
+            text-align: center;
+        }
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+        .admin-card {
+            background: var(--secondary-black);
+            padding: 50px;
+            border: 2px solid var(--dark-gray);
+            transition: var(--transition);
+            text-align: center;
+        }
+        .admin-card:hover {
+            border-color: var(--gold);
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.2);
+        }
+        .admin-card h3 {
+            font-size: 24px;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+            color: var(--gold);
+        }
+        .admin-card p {
+            color: var(--light-gray);
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+        .stat-number {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--white);
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="/" class="logo">PT SQUAD ADMIN</a>
+            <nav class="nav">
+                <a href="/">Home</a>
+                <a href="/admin">Dashboard</a>
+                <a href="/admin/products">Products</a>
+                <a href="/admin/orders">Orders</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1 class="section-title">Admin Dashboard</h1>
+            <p style="color: var(--light-gray); font-size: 18px; margin-top: 20px;">Manage your luxury e-commerce platform</p>
+        </div>
+
+        <div class="admin-grid">
+            <div class="admin-card">
+                <h3>Products</h3>
+                <div class="stat-number" id="productCount">0</div>
+                <p>Total products in your collection</p>
+                <a href="/admin/products" class="btn"><span>MANAGE PRODUCTS</span></a>
+            </div>
+
+            <div class="admin-card">
+                <h3>Orders</h3>
+                <div class="stat-number" id="orderCount">0</div>
+                <p>Total orders received</p>
+                <a href="/admin/orders" class="btn"><span>VIEW ORDERS</span></a>
+            </div>
+
+            <div class="admin-card">
+                <h3>Revenue</h3>
+                <div class="stat-number" id="revenue">₹0</div>
+                <p>Total revenue generated</p>
+                <button class="btn" style="background: var(--dark-gray); border-color: var(--dark-gray); cursor: default;"><span>ANALYTICS</span></button>
+            </div>
+        </div>
+
+        <div style="background: var(--secondary-black); padding: 50px; border: 1px solid var(--dark-gray); margin-top: 40px;">
+            <h2 style="font-size: 28px; letter-spacing: 2px; margin-bottom: 30px; text-align: center;">Quick Actions</h2>
+            <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap;">
+                <a href="/admin/products" class="btn btn-outline"><span>ADD NEW PRODUCT</span></a>
+                <a href="/shop" class="btn btn-outline" target="_blank"><span>VIEW STORE</span></a>
+                <a href="/admin/orders" class="btn btn-outline"><span>RECENT ORDERS</span></a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function loadStats() {
+            try {
+                const productsResponse = await fetch('/api/products');
+                const products = await productsResponse.json();
+                document.getElementById('productCount').textContent = products.length;
+
+                const ordersResponse = await fetch('/api/orders');
+                if (ordersResponse.ok) {
+                    const orders = await ordersResponse.json();
+                    document.getElementById('orderCount').textContent = orders.length;
+                    const total = orders.reduce((sum, order) => sum + order.total_amount, 0);
+                    document.getElementById('revenue').textContent = '₹' + total.toLocaleString();
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>

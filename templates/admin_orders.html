@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orders - PT SQUAD Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-container {
+            max-width: 1600px;
+            margin: 140px auto 100px;
+            padding: 0 60px;
+        }
+        .order-card {
+            background: var(--secondary-black);
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 1px solid var(--dark-gray);
+            transition: var(--transition-fast);
+        }
+        .order-card:hover {
+            border-color: var(--gold);
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--dark-gray);
+        }
+        .order-id {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--gold);
+        }
+        .order-status {
+            padding: 8px 20px;
+            background: var(--dark-gray);
+            color: var(--white);
+            font-size: 12px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        .order-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        .detail-group h4 {
+            color: var(--light-gray);
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .detail-group p {
+            color: var(--white);
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="/" class="logo">PT SQUAD ADMIN</a>
+            <nav class="nav">
+                <a href="/">Home</a>
+                <a href="/admin">Dashboard</a>
+                <a href="/admin/products">Products</a>
+                <a href="/admin/orders">Orders</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <h1 class="section-title">Orders Management</h1>
+
+        <div id="ordersList">
+            {% if orders %}
+                {% for order in orders %}
+                <div class="order-card">
+                    <div class="order-header">
+                        <div>
+                            <div class="order-id">Order #{{ order.id }}</div>
+                            <p style="color: var(--light-gray); margin-top: 5px;">{{ order.created_at.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                        <div class="order-status">{{ order.order_status }}</div>
+                    </div>
+                    
+                    <div class="order-details">
+                        <div class="detail-group">
+                            <h4>Customer</h4>
+                            <p>{{ order.customer_name }}</p>
+                            <p style="font-size: 14px; color: var(--light-gray);">{{ order.customer_email }}</p>
+                            <p style="font-size: 14px; color: var(--light-gray);">{{ order.customer_phone }}</p>
+                        </div>
+                        <div class="detail-group">
+                            <h4>Shipping Address</h4>
+                            <p style="font-size: 14px; line-height: 1.6;">{{ order.shipping_address }}</p>
+                        </div>
+                        <div class="detail-group">
+                            <h4>Payment</h4>
+                            <p>{{ order.payment_method }}</p>
+                            <p style="font-size: 14px; color: var(--light-gray);">Status: {{ order.payment_status }}</p>
+                        </div>
+                        <div class="detail-group">
+                            <h4>Total Amount</h4>
+                            <p style="font-size: 24px; color: var(--gold); font-weight: 700;">₹{{ "{:,.0f}".format(order.total_amount) }}</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--dark-gray);">
+                        <h4 style="color: var(--light-gray); font-size: 12px; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 15px;">Order Items</h4>
+                        {% for item in order.items %}
+                        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                            <span>{{ item.product.name }} (Size: {{ item.size }}) x {{ item.quantity }}</span>
+                            <span style="color: var(--gold);">₹{{ "{:,.0f}".format(item.price * item.quantity) }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align: center; padding: 100px 0;">
+                    <h2 style="font-size: 32px; margin-bottom: 20px;">No Orders Yet</h2>
+                    <p style="color: var(--light-gray); font-size: 18px;">Orders will appear here when customers make purchases.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - PT SQUAD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="/" class="logo">PT SQUAD</a>
+            <nav class="nav">
+                <a href="/">Home</a>
+                <a href="/shop">Shop</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/cart" class="cart-icon">
+                    Cart
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="checkout-form">
+        <h1 style="font-size: 36px; letter-spacing: 2px; margin-bottom: 40px; text-align: center;">CHECKOUT</h1>
+        
+        <form id="checkoutForm">
+            <div class="form-group">
+                <label for="name">Full Name *</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email *</label>
+                <input type="email" id="email" name="email" required>
+            </div>
+
+            <div class="form-group">
+                <label for="phone">Phone Number *</label>
+                <input type="tel" id="phone" name="phone" required>
+            </div>
+
+            <div class="form-group">
+                <label for="address">Shipping Address *</label>
+                <textarea id="address" name="address" rows="4" required></textarea>
+            </div>
+
+            <h3 style="margin: 40px 0 20px; letter-spacing: 2px;">PAYMENT METHOD</h3>
+            <div class="payment-methods">
+                <div class="payment-method selected" data-method="razorpay">
+                    <h4>Razorpay</h4>
+                    <p style="margin-top: 10px; font-size: 12px;">Card / UPI / Net Banking</p>
+                </div>
+                <div class="payment-method" data-method="paypal">
+                    <h4>PayPal</h4>
+                    <p style="margin-top: 10px; font-size: 12px;">International Payments</p>
+                </div>
+            </div>
+
+            <div style="background: var(--dark-gray); padding: 20px; margin-bottom: 30px;">
+                <div class="summary-row">
+                    <span>Total Amount:</span>
+                    <span id="totalAmount" style="font-size: 24px; color: var(--gold); font-weight: 700;">₹0</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%; padding: 20px;">
+                Complete Purchase
+            </button>
+        </form>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>PT SQUAD</h3>
+                <p style="color: var(--light-gray); margin-top: 20px; line-height: 1.8;">
+                    Crafting premium streetwear for those who dare to stand out.
+                </p>
+                <div class="social-links">
+                    <a href="https://instagram.com" target="_blank">IG</a>
+                    <a href="https://facebook.com" target="_blank">FB</a>
+                    <a href="https://twitter.com" target="_blank">TW</a>
+                    <a href="https://youtube.com" target="_blank">YT</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/shop">Shop</a></li>
+                    <li><a href="/about">About</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Support</h3>
+                <ul class="footer-links">
+                    <li><a href="/returns">Returns & Policy</a></li>
+                    <li><a href="/contact">Squad Voice</a></li>
+                    <li><a href="/contact">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Newsletter</h3>
+                <p style="color: var(--light-gray); margin-bottom: 20px;">
+                    Subscribe for exclusive drops and offers.
+                </p>
+                <input type="email" placeholder="Your email" style="width: 100%; padding: 15px; background: var(--dark-gray); border: none; color: var(--white); margin-bottom: 15px;">
+                <button class="btn" style="width: 100%; padding: 15px;">Subscribe</button>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 PT SQUAD. All rights reserved. | www.ptsquad.in</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        let selectedPaymentMethod = 'razorpay';
+
+        document.querySelectorAll('.payment-method').forEach(method => {
+            method.addEventListener('click', () => {
+                document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+                method.classList.add('selected');
+                selectedPaymentMethod = method.dataset.method;
+            });
+        });
+
+        function calculateTotal() {
+            const cart = getCart();
+            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const shipping = subtotal > 50000 ? 0 : 500;
+            return subtotal + shipping;
+        }
+
+        document.getElementById('totalAmount').textContent = `₹${calculateTotal().toLocaleString()}`;
+
+        document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = {
+                customer_name: document.getElementById('name').value,
+                customer_email: document.getElementById('email').value,
+                customer_phone: document.getElementById('phone').value,
+                shipping_address: document.getElementById('address').value,
+                total_amount: calculateTotal(),
+                payment_method: selectedPaymentMethod,
+                items: getCart().map(item => ({
+                    product_id: item.id,
+                    quantity: item.quantity,
+                    size: item.size,
+                    price: item.price
+                }))
+            };
+
+            if (selectedPaymentMethod === 'razorpay') {
+                processRazorpayPayment(formData);
+            } else {
+                processPayPalPayment(formData);
+            }
+        });
+
+        function processRazorpayPayment(formData) {
+            const options = {
+                key: 'rzp_test_key',
+                amount: formData.total_amount * 100,
+                currency: 'INR',
+                name: 'PT SQUAD',
+                description: 'Luxury Streetwear Purchase',
+                handler: async function (response) {
+                    await createOrder(formData);
+                    clearCart();
+                    alert('Payment successful! Order placed.');
+                    window.location.href = '/';
+                },
+                prefill: {
+                    name: formData.customer_name,
+                    email: formData.customer_email,
+                    contact: formData.customer_phone
+                }
+            };
+
+            const rzp = new Razorpay(options);
+            rzp.open();
+        }
+
+        function processPayPalPayment(formData) {
+            alert('PayPal integration requires API keys. For demo purposes, order will be placed.');
+            createOrder(formData);
+            clearCart();
+            window.location.href = '/';
+        }
+
+        async function createOrder(formData) {
+            try {
+                const response = await fetch('/api/orders', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(formData)
+                });
+                const data = await response.json();
+                console.log('Order created:', data);
+            } catch (error) {
+                console.error('Error creating order:', error);
+            }
+        }
+
+        updateCartCount();
+    </script>
+</body>
+</html>

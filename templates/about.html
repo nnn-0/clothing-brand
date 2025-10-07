@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - PT SQUAD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="/" class="logo">PT SQUAD</a>
+            <nav class="nav">
+                <a href="/">Home</a>
+                <a href="/shop">Shop</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+                <a href="/cart" class="cart-icon">
+                    Cart
+                    <span class="cart-count" id="cartCount">0</span>
+                </a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="section" style="margin-top: 100px; max-width: 900px;">
+        <h1 class="section-title">About PT SQUAD</h1>
+        
+        <div style="line-height: 2; color: var(--light-gray); font-size: 18px;">
+            <p style="margin-bottom: 30px;">
+                PT SQUAD is a premium streetwear brand dedicated to crafting exceptional clothing for those who dare to stand out. 
+                Founded on the principles of quality, style, and individuality, we create pieces that transcend trends and become 
+                timeless staples in your wardrobe.
+            </p>
+
+            <p style="margin-bottom: 30px;">
+                Our commitment to excellence is reflected in every stitch, every fabric choice, and every design decision. 
+                We believe that luxury should be accessible, and that streetwear can be both comfortable and sophisticated.
+            </p>
+
+            <p style="margin-bottom: 30px;">
+                Each piece in our collection is carefully designed to embody the spirit of modern luxury while maintaining 
+                the edge and authenticity that defines streetwear culture. From our signature black hoodies to our premium 
+                joggers, every item is a statement of quality and style.
+            </p>
+
+            <p>
+                Join the squad. Define your style. Make your statement.
+            </p>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h3>PT SQUAD</h3>
+                <p style="color: var(--light-gray); margin-top: 20px; line-height: 1.8;">
+                    Crafting premium streetwear for those who dare to stand out.
+                </p>
+                <div class="social-links">
+                    <a href="https://instagram.com" target="_blank">IG</a>
+                    <a href="https://facebook.com" target="_blank">FB</a>
+                    <a href="https://twitter.com" target="_blank">TW</a>
+                    <a href="https://youtube.com" target="_blank">YT</a>
+                </div>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <ul class="footer-links">
+                    <li><a href="/">Home</a></li>
+                    <li><a href="/shop">Shop</a></li>
+                    <li><a href="/about">About</a></li>
+                    <li><a href="/contact">Contact</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Support</h3>
+                <ul class="footer-links">
+                    <li><a href="/returns">Returns & Policy</a></li>
+                    <li><a href="/contact">Squad Voice</a></li>
+                    <li><a href="/contact">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-section">
+                <h3>Newsletter</h3>
+                <p style="color: var(--light-gray); margin-bottom: 20px;">
+                    Subscribe for exclusive drops and offers.
+                </p>
+                <input type="email" placeholder="Your email" style="width: 100%; padding: 15px; background: var(--dark-gray); border: none; color: var(--white); margin-bottom: 15px;">
+                <button class="btn" style="width: 100%; padding: 15px;">Subscribe</button>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 PT SQUAD. All rights reserved. | www.ptsquad.in</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

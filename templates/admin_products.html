@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products - PT SQUAD Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .admin-container {
+            max-width: 1600px;
+            margin: 140px auto 100px;
+            padding: 0 60px;
+        }
+        .product-table {
+            background: var(--secondary-black);
+            padding: 40px;
+            margin-top: 40px;
+            overflow-x: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 20px;
+            text-align: left;
+            border-bottom: 1px solid var(--dark-gray);
+        }
+        th {
+            color: var(--gold);
+            letter-spacing: 2px;
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+        td img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+        }
+        .action-btn {
+            padding: 8px 16px;
+            margin-right: 10px;
+            background: var(--dark-gray);
+            border: 1px solid var(--dark-gray);
+            color: var(--white);
+            cursor: pointer;
+            font-size: 12px;
+            letter-spacing: 1px;
+            transition: var(--transition-fast);
+        }
+        .action-btn:hover {
+            border-color: var(--gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            overflow-y: auto;
+        }
+        .modal-content {
+            max-width: 700px;
+            margin: 100px auto;
+            background: var(--secondary-black);
+            padding: 60px;
+            border: 1px solid var(--gold);
+        }
+        .modal-content h2 {
+            font-size: 32px;
+            letter-spacing: 2px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-container">
+            <a href="/" class="logo">PT SQUAD ADMIN</a>
+            <nav class="nav">
+                <a href="/">Home</a>
+                <a href="/admin">Dashboard</a>
+                <a href="/admin/products">Products</a>
+                <a href="/admin/orders">Orders</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="admin-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px;">
+            <h1 class="section-title" style="margin: 0;">Manage Products</h1>
+            <button class="btn" onclick="openAddModal()"><span>+ ADD NEW PRODUCT</span></button>
+        </div>
+
+        <div class="product-table">
+            <table id="productsTable">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="productsList"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Add New Product</h2>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>Product Name *</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Description *</label>
+                    <textarea id="productDescription" rows="4" required></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price (₹) *</label>
+                        <input type="number" id="productPrice" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock *</label>
+                        <input type="number" id="productStock" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Category *</label>
+                        <input type="text" id="productCategory" placeholder="e.g., Hoodies" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Sizes (comma separated)</label>
+                        <input type="text" id="productSizes" placeholder="S,M,L,XL,XXL">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Image URL *</label>
+                    <input type="url" id="productImage" placeholder="https://example.com/image.jpg" required>
+                </div>
+                <div class="form-group">
+                    <label>Product Flags</label>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="productNew">
+                        <label for="productNew" style="margin: 0;">Mark as New</label>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="productTopSelling">
+                        <label for="productTopSelling" style="margin: 0;">Mark as Top Selling</label>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 20px; margin-top: 40px;">
+                    <button type="submit" class="btn" style="flex: 1;"><span>SAVE PRODUCT</span></button>
+                    <button type="button" class="btn btn-outline" onclick="closeModal()" style="flex: 1;"><span>CANCEL</span></button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let editingProductId = null;
+
+        async function loadProducts() {
+            const response = await fetch('/api/products');
+            const products = await response.json();
+            const tbody = document.getElementById('productsList');
+            
+            tbody.innerHTML = products.map(p => `
+                <tr>
+                    <td><img src="${p.image_url}" alt="${p.name}"></td>
+                    <td>${p.name}</td>
+                    <td>${p.category}</td>
+                    <td>₹${p.price.toLocaleString()}</td>
+                    <td>${p.stock}</td>
+                    <td>
+                        ${p.is_new ? '<span class="product-badge" style="position: static; margin-right: 5px;">New</span>' : ''}
+                        ${p.is_top_selling ? '<span class="product-badge" style="position: static; background: var(--white); color: var(--primary-black);">Top</span>' : ''}
+                    </td>
+                    <td>
+                        <button class="action-btn" onclick='editProduct(${JSON.stringify(p)})'>Edit</button>
+                        <button class="action-btn" onclick="deleteProduct(${p.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddModal() {
+            editingProductId = null;
+            document.getElementById('modalTitle').textContent = 'Add New Product';
+            document.getElementById('productForm').reset();
+            document.getElementById('productModal').style.display = 'block';
+        }
+
+        function editProduct(product) {
+            editingProductId = product.id;
+            document.getElementById('modalTitle').textContent = 'Edit Product';
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productDescription').value = product.description;
+            document.getElementById('productPrice').value = product.price;
+            document.getElementById('productStock').value = product.stock;
+            document.getElementById('productCategory').value = product.category;
+            document.getElementById('productSizes').value = product.sizes.join(',');
+            document.getElementById('productImage').value = product.image_url;
+            document.getElementById('productNew').checked = product.is_new;
+            document.getElementById('productTopSelling').checked = product.is_top_selling;
+            document.getElementById('productModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').style.display = 'none';
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            
+            await fetch(`/api/admin/products/${id}`, { method: 'DELETE' });
+            loadProducts();
+        }
+
+        document.getElementById('productForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const data = {
+                name: document.getElementById('productName').value,
+                description: document.getElementById('productDescription').value,
+                price: document.getElementById('productPrice').value,
+                stock: document.getElementById('productStock').value,
+                category: document.getElementById('productCategory').value,
+                sizes: document.getElementById('productSizes').value,
+                image_url: document.getElementById('productImage').value,
+                is_new: document.getElementById('productNew').checked,
+                is_top_selling: document.getElementById('productTopSelling').checked
+            };
+
+            const url = editingProductId ? `/api/admin/products/${editingProductId}` : '/api/admin/products';
+            const method = editingProductId ? 'PUT' : 'POST';
+
+            await fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+
+            closeModal();
+            loadProducts();
+        });
+
+        loadProducts();
+    </script>
+</body>
+</html>
